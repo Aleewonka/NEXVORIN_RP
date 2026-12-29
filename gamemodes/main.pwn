@@ -777,7 +777,6 @@ public OnGameModeInit()
 
 	CreateEmotesTD();
 
-	CreateJobCenterTD();
 	CreateJobMixTD();
 
 	CreateALPRTD();
@@ -5330,69 +5329,8 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
         }
     }
 
-	//job center
-	if(clickedid == JobCenterTD[28])
-	{
-		HideJobCenterTD(playerid);
-	}
-	else if(clickedid == JobCenterTD[7]) //farmer
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_FARMER;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[4]) //miner
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_MINER;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[13]) //butcher
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_BUTCHER;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[10]) //oilman
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_OILMAN;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[16]) //kayu
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_LUMBERJACK;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[19]) //peternak
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_MILKER;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[22]) //penjahit
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_TAILOR;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
-	}
-	else if(clickedid == JobCenterTD[26]) //pengangguran
-	{
-		HideJobCenterTD(playerid);
-		AccountData[playerid][pJob] = JOB_NONE;
-		RefreshMapJob(playerid);
-		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memutuskan untuk menjadi ~p~%s.", GetJobName(playerid)));
-	}
 	//animation list
-	else if(clickedid == EmotesTD[21])
+	if(clickedid == EmotesTD[21])
 	{
         if(animPage[playerid] * 10 < sizeof(g_AnimDetails)) 
 		{
