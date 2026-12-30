@@ -8,6 +8,11 @@ export class UcpError extends Error {
   }
 }
 
+// Discord ID kosong atau '0' (nilai default gamemode) berarti belum terhubung ke Discord.
+export function isUnlinkedDiscordId(value) {
+  return !value || String(value) === '0';
+}
+
 export const UCP_ERROR_MESSAGES = Object.freeze({
   UCP_TAKEN: 'Nama UCP tersebut sudah terdaftar. Gunakan **Check UCP** untuk melihat status akunmu.',
   UCP_LINKED_OTHER_DISCORD: 'Nama UCP tersebut sudah terhubung ke akun Discord lain.',
@@ -19,6 +24,8 @@ export const UCP_ERROR_MESSAGES = Object.freeze({
   UCP_NOT_FOUND: 'UCP tersebut tidak ditemukan di whitelist.',
   UCP_NAME_TAKEN: 'Nama UCP tersebut sudah digunakan oleh akun lain.',
   ACCOUNT_NOT_FOUND: 'Akun UCP tidak ditemukan di player_ucp.',
+  WHITELIST_NOT_ASSIGNED:
+    'Nama UCP ini belum disiapkan untuk akun Discord kamu. Hubungi admin untuk mendapatkan akses.',
 });
 
 function ucpTaken() {
@@ -46,7 +53,37 @@ export async function getAccountByDiscordId(discordId) {
   return rows[0] ?? null;
 }
 
-export async function registerUcp({ discordId, ucp, passwordHash, code, maxUcpPerDiscord }) {
+// Kunci per akun Discord. Urutan kunci selalu: Discord dulu, lalu nama UCP (mencegah deadlock).
+async function withDiscordLock(discordId, work) {
+  const connection = await pool.getConnection();
+  const lockName = `ucp_discord:${discordId}`;
+  let locked = false;
+  try {
+    const [lockRows] = await connection.execute('SELECT GET_LOCK(?, 5) AS acquired', [lockName]);
+    if (Number(lockRows[0]?.acquired) !== 1) {
+      throw new UcpError('BUSY', UCP_ERROR_MESSAGES.BUSY);
+    }
+    locked = true;
+    return await work();
+  } finally {
+    if (locked) {
+      try {
+        await connection.execute('SELECT RELEASE_LOCK(?)', [lockName]);
+      } catch {
+        // lock akan lepas saat koneksi ditutup jika RELEASE_LOCK gagal
+      }
+    }
+    connection.release();
+  }
+}
+
+// Satu akun Discord hanya boleh memiliki satu UCP (maxUcpPerDiscord = 1), dan satu UCP hanya
+// boleh terhubung ke satu akun Discord. Kedua aturan dicek di dalam kunci per Discord.
+export function registerUcp(args) {
+  return withDiscordLock(args.discordId, () => registerUcpLocked(args));
+}
+
+async function registerUcpLocked({ discordId, ucp, passwordHash, code, maxUcpPerDiscord }) {
   const lockName = `ucp_register:${ucp.toLowerCase()}`;
   const connection = await pool.getConnection();
   let locked = false;
@@ -87,8 +124,13 @@ export async function registerUcp({ discordId, ucp, passwordHash, code, maxUcpPe
 
     if (existingWhitelist.length > 0) {
       const row = existingWhitelist[0];
-      if (row.discordid && row.discordid !== discordId) {
+      if (!isUnlinkedDiscordId(row.discordid) && row.discordid !== discordId) {
         throw new UcpError('UCP_LINKED_OTHER_DISCORD', UCP_ERROR_MESSAGES.UCP_LINKED_OTHER_DISCORD);
+      }
+      if (isUnlinkedDiscordId(row.discordid)) {
+        // Baris whitelist tanpa Discord ID belum disiapkan untuk pemain mana pun.
+        // Admin harus mengisi discordid pemain terlebih dahulu.
+        throw new UcpError('WHITELIST_NOT_ASSIGNED', UCP_ERROR_MESSAGES.WHITELIST_NOT_ASSIGNED);
       }
       previousWhitelist = {
         discordid: row.discordid,
@@ -156,7 +198,11 @@ export async function rollbackRegistration(registration) {
   });
 }
 
-export async function linkLegacyUcp({ ucp, discordId, maxUcpPerDiscord }) {
+export function linkLegacyUcp(args) {
+  return withDiscordLock(args.discordId, () => linkLegacyUcpLocked(args));
+}
+
+async function linkLegacyUcpLocked({ ucp, discordId, maxUcpPerDiscord }) {
   return withTransaction(async (connection) => {
     const [whitelistRows] = await connection.execute(
       'SELECT id, ucp, discordid FROM whitelists WHERE LOWER(ucp) = LOWER(?) LIMIT 1 FOR UPDATE',
@@ -178,7 +224,7 @@ export async function linkLegacyUcp({ ucp, discordId, maxUcpPerDiscord }) {
     if (row.discordid === discordId) {
       return { ucp: row.ucp, alreadyLinked: true };
     }
-    if (row.discordid) {
+    if (!isUnlinkedDiscordId(row.discordid)) {
       throw new UcpError('UCP_LINKED_OTHER_DISCORD', UCP_ERROR_MESSAGES.UCP_LINKED_OTHER_DISCORD);
     }
 
@@ -549,7 +595,7 @@ export async function unlinkDiscord({ ucp }) {
     if (!whitelist) {
       throw new UcpError('UCP_NOT_FOUND', UCP_ERROR_MESSAGES.UCP_NOT_FOUND);
     }
-    if (!whitelist.discordid) {
+    if (isUnlinkedDiscordId(whitelist.discordid)) {
       return { ucp: whitelist.ucp, discordId: '', changed: false };
     }
     await connection.execute("UPDATE whitelists SET discordid = '' WHERE id = ?", [whitelist.id]);

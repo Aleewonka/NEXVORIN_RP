@@ -1,5 +1,5 @@
 -- ========================================================
--- Hardening index untuk bot UCP Nexvorin Roleplay
+-- Hardening index untuk bot UCP NEXVORIN Roleplay
 -- Jalankan sekali setelah memastikan tidak ada data duplikat.
 --
 -- Cek duplikat:

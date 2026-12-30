@@ -12,7 +12,7 @@
 
 #if !defined CUSTOMCHAR_ASSET_URL
     // Ganti YOUR_SERVER_IP dengan IP/domain server Anda. Port 7877 = tools/asset-server.
-    #define CUSTOMCHAR_ASSET_URL            "http://YOUR_SERVER_IP:7877/"
+    #define CUSTOMCHAR_ASSET_URL            "http://31.56.43.117:7877/"
 #endif
 
 #if !defined CUSTOMCHAR_DEBUG_LOG
@@ -1061,6 +1061,8 @@ public CustomChar_OpenForRegistration(playerid)
     new Float:iz = CUSTOMCHAR_REG_Z;
     new initSkin = (AccountData[playerid][pGender] == 2) ? SXCHAR_SKIN_FEMALE : SXCHAR_SKIN_MALE;
 
+    // OnPlayerSpawn mengecek IsLoggedIn sebelum CustomChar_HandleRegSpawn, jadi harus true sebelum pemain di-spawn di studio.
+    AccountData[playerid][IsLoggedIn] = true;
     gCustomChar[playerid][ccInRegCreator] = true;
     gCustomChar[playerid][ccEnteringReg] = true;
     gCustomChar[playerid][ccSavedSkin] = initSkin;
@@ -1149,6 +1151,8 @@ stock CustomChar_FinishRegistration(playerid)
     CustomChar_HideBrowser(playerid);
     CustomChar_SetBoard(playerid, false);
 
+    // Jalur login normal men-set AVC_PConnected sebelum pilih spawn; registrasi baru harus sama, kalau tidak anti-cheat (UpateAntiFConn) kick "Fake Connect".
+    AVC_PConnected[playerid] = true;
     AccountData[playerid][IsLoggedIn] = true;
     SetPlayerHealthEx(playerid, 100.0);
     SetPlayerArmourEx(playerid, 0.0);

@@ -133,6 +133,10 @@ export function createInteractionRouter({ config, logger, cooldowns }) {
       return;
     }
 
+    // Cooldown dimulai sebelum hashing dan query, sehingga registrasi yang gagal
+    // (nama dipakai, batas UCP, dll.) juga dibatasi dan tidak membebani CPU terus-menerus.
+    cooldowns.start(key, config.cooldown.registerSeconds);
+
     const ucp = nameResult.value;
     const code = generateVerificationCode();
     const passwordHash = await hashPassword(passwordResult.value, config.security.bcryptCost);
@@ -174,7 +178,6 @@ export function createInteractionRouter({ config, logger, cooldowns }) {
       return;
     }
 
-    cooldowns.start(key, config.cooldown.registerSeconds);
     logger.info('Registrasi UCP berhasil.', { discordId: interaction.user.id, ucp });
     await interaction.editReply({
       content: `Registrasi UCP **${ucp}** berhasil. Kode verifikasi telah dikirim ke DM Discord kamu. Di game, masukkan kode tersebut terlebih dahulu, lalu login menggunakan password yang kamu buat.`,

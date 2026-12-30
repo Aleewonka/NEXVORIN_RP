@@ -36,8 +36,8 @@
 #define MAX_INVOICES 5
 
 #define DATABASE_ADDRESS "127.0.0.1"
-#define DATABASE_USERNAME "your_database_user"
-#define DATABASE_PASSWORD "your_database_password"
+#define DATABASE_USERNAME "root"
+#define DATABASE_PASSWORD ""
 #define DATABASE_NAME "your_database_name"
 
 #if !defined BCRYPT_HASH_LENGTH

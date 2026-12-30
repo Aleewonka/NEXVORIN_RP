@@ -723,7 +723,9 @@ ptask UpdateSpecialAction[1000](playerid)
     return 1;
 }
 
-ptask UpateAntiFConn[1000](playerid) 
+forward bool:CustomChar_IsRegStudio(playerid);
+
+ptask UpateAntiFConn[1000](playerid)
 {
     if(playerid < 0 || playerid >= MAX_PLAYERS) return 1;
     if(IsPlayerNPC(playerid))
@@ -743,13 +745,15 @@ ptask UpateAntiFConn[1000](playerid)
 
     if(IsPlayerSpawned(playerid))
     {
-        if(!AVC_PConnected[playerid] || !AccountData[playerid][IsLoggedIn] || !AccountData[playerid][pSpawned])
+        // Pemain yang sedang membuat karakter (studio registrasi) belum punya pSpawned/AVC_PConnected, jadi dikecualikan.
+        if(!CustomChar_IsRegStudio(playerid) && (!AVC_PConnected[playerid] || !AccountData[playerid][IsLoggedIn] || !AccountData[playerid][pSpawned]))
         {
             SendClientMessage(playerid, Y_RED, "[AntiCheat] {DBD7D2}Anda telah ditendang dari server karena terdeteksi Fake Connect.");
             return KickEx(playerid);
         }
-        
-        if(GetPlayerColor(playerid) == 0x7F7F83FF)
+
+        // Warna abu-abu dari OnPlayerConnect baru dikembalikan oleh SetPlayerSpawn, yang tidak dijalankan di studio registrasi.
+        if(!CustomChar_IsRegStudio(playerid) && GetPlayerColor(playerid) == 0x7F7F83FF)
         {
             SendClientMessage(playerid, Y_RED, "[AntiCheat] {DBD7D2}Anda telah ditendang dari server karena terdeteksi Fake Connect.");
             return KickEx(playerid);

@@ -1,6 +1,6 @@
-# Bot UCP Nexvorin Roleplay
+# Bot UCP NEXVORIN Roleplay
 
-Bot Discord untuk registrasi akun UCP Nexvorin Roleplay. Bot membuat akun di tabel `player_ucp` dan `whitelists`, lalu mengirim kode verifikasi ke DM Discord pemain. Di game, pemain memasukkan kode verifikasi tersebut lalu login menggunakan password yang dibuat saat registrasi.
+Bot Discord untuk registrasi akun UCP NEXVORIN Roleplay. Bot membuat akun di tabel `player_ucp` dan `whitelists`, lalu mengirim kode verifikasi ke DM Discord pemain. Di game, pemain memasukkan kode verifikasi tersebut lalu login menggunakan password yang dibuat saat registrasi.
 
 ## Fitur
 
@@ -40,10 +40,10 @@ Bot Discord untuk registrasi akun UCP Nexvorin Roleplay. Bot membuat akun di tab
 | `ADMIN_PANEL_ROLE_IDS` | Opsional. ID role Discord yang boleh membuka `/paneladmin`, dipisahkan koma. Jika kosong, bot mencocokkan nama role Owner/Owners, Founder/Founders, Developer/Developers. |
 | `ADMIN_PANEL_ROLE_NAMES` | Opsional. Override nama role yang diizinkan untuk `/paneladmin`, dipisahkan koma (emoji/simbol diabaikan). |
    | `BRAND_NAME` | Nama brand yang tampil di panel dan DM. |
-   | `BRAND_COLOR` | Warna embed hex, contoh `#FF4D4D`. |
-   | `MYSQL_*` | Kredensial database `akue`. Gunakan user bot, bukan `root`. |
+   | `BRAND_COLOR` | Warna embed hex, contoh `#C72C2C` (merah, sama dengan aksen UI custom-clothes gamemode). |
+   | `MYSQL_*` | Kredensial database NEXVORIN Roleplay. Gunakan user bot, bukan `root`. |
    | `BCRYPT_COST` | Harus sama dengan `BCRYPT_COST` gamemode, yaitu `12`. |
-   | `MAX_UCP_PER_DISCORD` | Batas UCP per akun Discord. |
+   | `MAX_UCP_PER_DISCORD` | Harus `1`: satu akun Discord hanya boleh memiliki satu UCP. Nilai lain ditolak saat startup. |
    | `*_COOLDOWN_SECONDS` | Cooldown tombol/command. |
    | `LOG_LEVEL` | `error`, `warn`, `info`, atau `debug`. |
 
@@ -60,7 +60,7 @@ Bot Discord untuk registrasi akun UCP Nexvorin Roleplay. Bot membuat akun di tab
    SELECT ucp, COUNT(*) AS total FROM whitelists GROUP BY ucp HAVING COUNT(*) > 1;
    ```
 
-   Jika tidak ada duplikat, jalankan isi `sql/001_ucp_constraints.sql`.
+   Jika tidak ada duplikat, jalankan isi `sql/001_ucp_constraints.sql`. Setelah itu jalankan `sql/002_whitelist_discord_unique.sql` (ikuti cek duplikat yang ada di file tersebut).
 
 5. Daftarkan slash command:
 
@@ -92,6 +92,19 @@ Bot Discord untuk registrasi akun UCP Nexvorin Roleplay. Bot membuat akun di tab
 5. Login di game menggunakan kata sandi baru.
 
 Jika akun lama belum terhubung ke Discord (`whitelists.discordid` kosong), admin perlu menghubungkannya dulu dengan `/linkucp ucp:<nama> member:@pemilik`. Setelah terhubung, pemilik bisa memakai **Lupa Sandi** untuk membuat kata sandi baru. Jangan reset berdasarkan nama UCP saja tanpa verifikasi admin, karena nama UCP sama dengan nickname in-game sehingga rawan diambil orang lain.
+
+### Menyiapkan pemain oleh admin
+
+Bot hanya mendaftarkan nama UCP yang sudah disiapkan admin atau nama yang belum ada sama sekali. Untuk pemain yang disiapkan admin, isi `discordid` dengan Discord ID pemain di baris whitelist:
+
+```sql
+INSERT INTO whitelists (ucp, verify, recovery, discordid, `date`)
+VALUES ('NamaUcp', 1, -1, '<discord-id-pemain>', NOW());
+```
+
+- Hanya akun Discord dengan ID tersebut yang bisa mendaftarkan nama itu. Akun lain ditolak.
+- Baris whitelist tanpa `discordid` dan tanpa akun ditolak dengan pesan untuk menghubungi admin.
+- Satu akun Discord hanya boleh terhubung ke satu UCP (dijaga bot dan oleh index di `002_whitelist_discord_unique.sql`).
 
 ### Panel admin UCP (`/paneladmin`)
 

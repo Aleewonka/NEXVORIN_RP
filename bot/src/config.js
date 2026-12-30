@@ -90,7 +90,7 @@ export const config = Object.freeze({
   }),
   brand: Object.freeze({
     name: required('BRAND_NAME'),
-    color: parseColor('BRAND_COLOR', '#FF4D4D'),
+    color: parseColor('BRAND_COLOR', '#C72C2C'),
   }),
   mysql: Object.freeze({
     host: (process.env.MYSQL_HOST ?? '127.0.0.1').trim(),
@@ -102,7 +102,8 @@ export const config = Object.freeze({
   }),
   security: Object.freeze({
     bcryptCost: parseInteger('BCRYPT_COST', 12, { min: 10, max: 15 }),
-    maxUcpPerDiscord: parseInteger('MAX_UCP_PER_DISCORD', 1, { min: 1, max: 10 }),
+    // Kebijakan: satu akun Discord hanya boleh memiliki satu UCP. Nilai lain ditolak saat startup.
+    maxUcpPerDiscord: parseInteger('MAX_UCP_PER_DISCORD', 1, { min: 1, max: 1 }),
   }),
   cooldown: Object.freeze({
     registerSeconds: parseInteger('REGISTER_COOLDOWN_SECONDS', 60, { min: 0, max: 3600 }),

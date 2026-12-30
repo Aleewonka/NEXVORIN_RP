@@ -4,6 +4,7 @@
 #pragma semicolon 1
 #define CGEN_MEMORY 40000
 #define YSI_NO_HEAP_MALLOC
+#define MAX_PLAYERS 30
 
 #include <open.mp>
 #include <sampx>

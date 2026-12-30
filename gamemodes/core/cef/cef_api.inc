@@ -63,11 +63,11 @@
 #define NEWBIE_CEF_BROWSER			200
 
 #define CEF_RESOURCE_CUSTOMCHAR		"custom-clothes"
-#define CEF_URL_CUSTOMCHAR_CREATOR	"http://YOUR_SERVER_IP:7877/ui/custom-clothes/ui.html"
-#define CEF_URL_CUSTOMCHAR_SHOP		"http://YOUR_SERVER_IP:7877/ui/custom-clothes/shop.html"
-#define CEF_URL_CUSTOMCHAR_BARBER	"http://YOUR_SERVER_IP:7877/ui/custom-clothes/barber.html"
-#define CEF_URL_CUSTOMCHAR_TATTOO	"http://YOUR_SERVER_IP:7877/ui/custom-clothes/tatto.html"
-#define CEF_URL_CUSTOMCHAR_POLICE	"http://YOUR_SERVER_IP:7877/ui/custom-clothes/police.html"
+#define CEF_URL_CUSTOMCHAR_CREATOR	"http://31.56.43.117:7877/ui/custom-clothes/ui.html?v=1"
+#define CEF_URL_CUSTOMCHAR_SHOP		"http://31.56.43.117:7877/ui/custom-clothes/shop.html?v=1"
+#define CEF_URL_CUSTOMCHAR_BARBER	"http://31.56.43.117:7877/ui/custom-clothes/barber.html?v=1"
+#define CEF_URL_CUSTOMCHAR_TATTOO	"http://31.56.43.117:7877/ui/custom-clothes/tatto.html?v=1"
+#define CEF_URL_CUSTOMCHAR_POLICE	"http://31.56.43.117:7877/ui/custom-clothes/police.html?v=1"
 #define CUSTOMCHAR_CEF_BROWSER		202
 
 native CEF_AddResource(const resource[]);

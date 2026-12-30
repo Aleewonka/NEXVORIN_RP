@@ -344,7 +344,7 @@ const app = new Vue({
             id: 'sb8'
           },
           {
-            color: '#00813C',
+            color: '#810000',
             value: 8,
             id: 'sb9'
           },
@@ -448,7 +448,7 @@ const app = new Vue({
             id: 'b8'
           },
           {
-            color: '#00813C',
+            color: '#810000',
             value: 8,
             id: 'b9'
           },
@@ -500,12 +500,12 @@ const app = new Vue({
             id: 'mc8',
             id2: 'mcc8'
           },{
-            color: '#204f15',
+            color: '#4f1515',
             value: 42,
             id: 'mc9',
             id2: 'mcc9'
           },{
-            color: '#75b32e',
+            color: '#b32e2e',
             value: 43,
             id: 'mc10',
             id2: 'mcc10'
@@ -599,12 +599,12 @@ const app = new Vue({
             id: 'lc13'
           },
           {
-            color: '#14b824',
+            color: '#b81414',
             value: 44,
             id: 'lc14'
           },
           {
-            color: '#91ed9a',
+            color: '#ed9191',
             value: 42,
             id: 'lc15'
           },
