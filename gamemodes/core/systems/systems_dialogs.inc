@@ -7516,10 +7516,40 @@ Dialog:MenuPemerintah(playerid, response, listitem, inputtext[])
 		{
 			if(!AccountData[playerid][pHasKTP]) return ShowTDN(playerid, NOTIFICATION_ERROR, "Anda tidak memiliki Kartu Tanda Penduduk/sudah expired!");
 
-			ShowJobCenterTD(playerid);
-			SelectTextDraw(playerid, X11_LIGHTGREEN);
+			Dialog_Show(playerid, "JobCenter", DIALOG_STYLE_TABLIST_HEADERS, ""NEXVORIN"Nexvorin Roleplay "WHITE"- Disnaker",
+			"Pekerjaan\tKeterangan\n\
+			Penambang\tBanyak sumber daya alam di pekerjaan ini\n\
+			Petani\tBeli bibit dan tanam untuk mendapatkan uang\n\
+			Penambang minyak\tAmbil minyak di tambang untuk mendapatkan uang\n\
+			Tukang ayam\tTangkap ayam dan lalu bawak ke tempat pemotongan ayam\n\
+			Tukang kayu\tTebang pohon lalu olah menjadi papan\n\
+			Pemerah susu\tPergi ke pertenakan lalu peras susu sapi\n\
+			Penjahit\tPergi ke tempat bordir untuk menjadi penjahit\n\
+			"GRAY"Keluar Pekerjaan\t"GRAY"Kamu sudah menjadi penganguran", "Pilih", "Batal");
 		}
 	}
+	return 1;
+}
+
+Dialog:JobCenter(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	static const JobCenterJobs[] = {
+		JOB_MINER, JOB_FARMER, JOB_OILMAN, JOB_BUTCHER,
+		JOB_LUMBERJACK, JOB_MILKER, JOB_TAILOR, JOB_NONE
+	};
+
+	if(listitem < 0 || listitem >= sizeof(JobCenterJobs)) return 1;
+
+	new job = JobCenterJobs[listitem];
+	AccountData[playerid][pJob] = job;
+	RefreshMapJob(playerid);
+
+	if(job == JOB_NONE)
+		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memutuskan untuk menjadi ~p~%s.", GetJobName(playerid)));
+	else
+		ShowTDN(playerid, NOTIFICATION_SUCCESS, sprintf("Anda berhasil memilih pekerjaan sebagai ~p~%s.", GetJobName(playerid)));
 	return 1;
 }
 
